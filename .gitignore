@@ -1,0 +1,11 @@
+# build products
+objs/
+*.o
+demo1_hello_world/demo1
+demo2_convolution/demo2
+demo3_matmul/matmul
+demo4_errors/error
+demo5_matmul_debug/matmul
+*.ppm
+*~
+__pycache__/

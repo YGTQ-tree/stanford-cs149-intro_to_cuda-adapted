@@ -10,6 +10,8 @@
 
 __global__ void convolve(int N, float* input, float* output) {
     int index = blockIdx.x * blockDim.x + threadIdx.x;  // thread local variable
+    if (index >= N) return;                             // guard the final partial block
+
     float result = 0.0f;  // thread-local variable
 
     for (int i=0; i<3; i++)
@@ -22,12 +24,17 @@ __global__ void convolve_shared_memory(int N, float* input, float* output) {
     __shared__ float support[THREADS_PER_BLK+2];        // per-block allocation
     int index = blockIdx.x * blockDim.x + threadIdx.x;  // thread local variable
 
-    support[threadIdx.x] = input[index];
+    // Guard the loads too: when N is not a multiple of the block size,
+    // the tail threads must not read past input[N+1].
+    support[threadIdx.x] = (index < N + 2) ? input[index] : 0.f;
     if (threadIdx.x < 2) {
-    support[THREADS_PER_BLK + threadIdx.x] = input[index+THREADS_PER_BLK];
+        int extra = index + THREADS_PER_BLK;
+        support[THREADS_PER_BLK + threadIdx.x] = (extra < N + 2) ? input[extra] : 0.f;
     }
 
     __syncthreads();
+
+    if (index >= N) return;
 
     float result = 0.0f;  // thread-local variable
     for (int i=0; i<3; i++)

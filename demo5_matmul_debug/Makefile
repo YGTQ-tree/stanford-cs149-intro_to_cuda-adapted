@@ -1,20 +1,16 @@
 EXECUTABLE := matmul
 
-ARCH=$(shell uname | sed -e 's/-.*//g')
-
-NVCC=nvcc
-NVCCFLAGS=-O3 #-m64 
+include ../common/cuda.mk
 
 .PHONY: clean run
 
 default: $(EXECUTABLE)
 
 clean:
-	rm -rf $(EXECUTABLE)
+		rm -rf $(EXECUTABLE)
 
 run: $(EXECUTABLE)
-	./$(EXECUTABLE)
+		./$(EXECUTABLE)
 
 $(EXECUTABLE): matmul.cu
-		$(NVCC) $(NVCCFLAGS) $^ -o $@
-
+		$(NVCC) $(NVCCFLAGS) $< -o $@ $(CUDA_NVCC_LDFLAGS)
